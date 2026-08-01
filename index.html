@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>English Jobs Game - 13 Questions</title>
+
+<style>
+/* =========================================
+   CSS ตั้งค่าหน้าตาและ Responsive Design
+   ========================================= */
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: linear-gradient(135deg, #87CEFA, #E6E6FA);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    background: white;
+    border-radius: 20px;
+    padding: 30px 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 { color: #4B0082; font-size: max(24px, 5vmin); margin-bottom: 10px; }
+h2 { color: #555; font-size: max(18px, 4vmin); margin-bottom: 20px; }
+
+/* ปุ่มกด */
+button {
+    padding: 12px 25px;
+    margin: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    background: #4CAF50;
+    color: white;
+    transition: 0.2s;
+    width: 100%;
+    max-width: 300px;
+    touch-action: manipulation;
+}
+
+button:hover:not(:disabled) { background: #2E8B57; transform: scale(0.97); }
+button:disabled { background: #cccccc; cursor: not-allowed; }
+
+.btn-teacher { background: #FF9800; color: #333; }
+.btn-teacher:hover { background: #F57C00; }
+.btn-back { background: #f44336; }
+.btn-back:hover { background: #d32f2f; }
+.btn-action { padding: 6px 12px; font-size: 14px; margin: 2px; width: auto; display: inline-block; }
+.btn-edit { background: #2196F3; }
+.btn-edit:hover { background: #0b7dda; }
+.btn-delete { background: #f44336; }
+.btn-delete:hover { background: #da190b; }
+
+/* ฟอร์มลงทะเบียนและจัดการ */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+input, textarea {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+input:focus, textarea:focus { border-color: #4CAF50; outline: none; }
+
+/* พื้นที่เกมและรูปภาพแบบ Responsive */
+.img-container {
+    width: 100%;
+    max-width: 300px;
+    height: 220px;
+    margin: 15px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f5f5f5;
+    border-radius: 12px;
+    border: 2px dashed #ccc;
+    overflow: hidden;
+}
+
+.job-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.word { font-size: max(26px, 5.5vmin); letter-spacing: 5px; margin: 15px; font-weight: bold; }
+.choice-btn { max-width: 150px; }
+#result { font-size: 22px; margin: 15px; font-weight: bold; min-height: 30px;}
+#score { font-size: 20px; color: blue; font-weight: bold; margin-bottom: 15px; }
+
+/* ตารางข้อมูล */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+    max-height: 350px;
+    -webkit-overflow-scrolling: touch;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+    text-align: left;
+}
+th, td { padding: 12px; border-bottom: 1px solid #ddd; font-size: 14px;}
+th { background-color: #4B0082; color: white; position: sticky; top: 0; z-index: 10; }
+tr:nth-child(even) { background-color: #f9f9f9; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- หน้าแรก -->
+    <div id="screen-start">
+        <h1>🔥 Fill the Missing Letters</h1>
+        <h2>Jobs Vocabulary</h2>
+        <div style="font-size: 80px; margin: 20px 0;">💼🎨🔬</div>
+        <button onclick="showScreen('screen-register')">👉 Start Game</button><br>
+        <button class="btn-teacher" onclick="checkTeacher()">👨‍🏫 Teacher Management</button>
+    </div>
+
+    <!-- หน้าลงทะเบียน -->
+    <div id="screen-register" class="hidden">
+        <h1>📝 Registration</h1>
+        <h2>Please enter your details</h2>
+        <div class="form-group">
+            <input type="text" id="reg-fname" placeholder="ชื่อ (First Name)">
+            <input type="text" id="reg-lname" placeholder="นามสกุล (Last Name)">
+            <input type="text" id="reg-room" placeholder="ชั้น / ห้อง (Class/Room) เช่น ม.1/2">
+            <input type="number" id="reg-no" placeholder="เลขที่ (Number)">
+        </div>
+        <button onclick="startGame()">Play Now 🚀</button>
+        <button class="btn-back" onclick="showScreen('screen-start')">Back</button>
+    </div>
+
+    <!-- หน้าเล่นเกม -->
+    <div id="screen-game" class="hidden">
+        <h1>🔥 Fill the Missing Letters</h1>
+        <h2>Jobs Vocabulary</h2>
+
+        <div class="img-container">
+            <img id="job-pic" class="job-image" src="" alt="Job Image">
+        </div>
+
+        <div class="word" id="word"></div>
+        <div id="choices"></div>
+        <div id="result"></div>
+        <div id="score"></div>
+        
+        <button id="next-btn" onclick="nextQuestion()">Next ➜</button>
+    </div>
+
+    <!-- หน้าสรุปผลคะแนน -->
+    <div id="screen-result" class="hidden">
+        <h1>🎉 Game Over</h1>
+        <div style="font-size: 70px; margin: 10px;">🏆</div>
+        <h2 id="final-score" style="font-size: 26px; color: #4CAF50;">Your Score: 0</h2>
+        <p id="player-name-display" style="font-size: 18px; margin-bottom: 20px;"></p>
+        <button onclick="showScreen('screen-start')">Back to Home</button>
+    </div>
+
+    <!-- หน้าคุณครู: จัดการระบบ -->
+    <div id="screen-teacher" class="hidden">
+        <h1>👨‍🏫 Teacher Dashboard</h1>
+        <div style="margin: 15px 0; display: flex; justify-content: center; gap: 10px;">
+            <button onclick="switchTeacherTab('tab-students')" class="btn-teacher" style="max-width: 180px; padding: 8px;">Student Records</button>
+            <button onclick="switchTeacherTab('tab-questions')" class="btn-teacher" style="max-width: 180px; padding: 8px;">Manage Questions</button>
+        </div>
+
+        <!-- แท็บสถิตินักเรียน -->
+        <div id="tab-students">
+            <h3>Student Records</h3>
+            <div style="text-align: right; margin-bottom: 5px;">
+                <button class="btn-delete btn-action" onclick="clearAllStudentRecords()">Clear All Records</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name - Surname</th>
+                            <th>Class/Room</th>
+                            <th>No.</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- แท็บจัดการคำถาม -->
+        <div id="tab-questions" class="hidden">
+            <h3>Question Management</h3>
+            <button onclick="openQuestionForm()" style="background:#4CAF50; font-size:14px; padding:8px 15px; width:auto; margin-bottom:10px;">➕ Add New Question</button>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Word & Answer</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="question-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <button class="btn-back" onclick="showScreen('screen-start')" style="margin-top: 20px;">Back to Home</button>
+    </div>
+
+    <!-- หน้าฟอร์ม เพิ่ม/แก้ไข คำถาม -->
+    <div id="screen-q-form" class="hidden">
+        <h1 id="q-form-title">➕ Add Question</h1>
+        <div class="form-group" style="text-align: left; max-width: 400px; margin: 0 auto 20px auto;">
+            <input type="hidden" id="edit-q-index">
+            <label style="font-weight:bold;">Image URL:</label>
+            <input type="text" id="q-img" placeholder="วางลิงก์รูปภาพที่นี่">
+            
+            <label style="font-weight:bold; margin-top:5px;">Word (มี _ เว้นวรรคตัวที่หาย):</label>
+            <input type="text" id="q-word" placeholder="เช่น D _ C T _ R">
+            
+            <label style="font-weight:bold; margin-top:5px;">Correct Answer:</label>
+            <input type="text" id="q-ans" placeholder="เช่น O - O">
+            
+            <label style="font-weight:bold; margin-top:5px;">Choices (คั่นด้วยเครื่องหมายจุลภาค ,):</label>
+            <input type="text" id="q-choices" placeholder="เช่น O - O, A - O, O - E, E - O">
+        </div>
+        <button onclick="saveQuestionData()">Save Question</button>
+        <button class="btn-back" onclick="showScreen('screen-teacher')">Cancel</button>
+    </div>
+
+</div>
+
+<script>
+/* =========================================
+   ข้อมูลโจทย์เริ่มต้น
+   ========================================= */
+const defaultQuestions = [
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783745645550/201420a3-ee5e-4870-b290-46f808cd6dfa.jpg", word: "D _ C T _ R", answer: "O - O", choices: ["O - O","A - O","O - E","E - O"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783747005170/16da2788-daeb-41e9-b69c-ce82d762aba7.jpg", word: "T _ _ C H _ R", answer: "E - A - E", choices: ["E - A - E","A - E - E","E - E - A","A - A - E"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783745170349/642753cd-b0a3-47b3-b7c5-514d46c10a16.jpg", word: "P _ L _ C _", answer: "O - I - E", choices: ["O - I - E","O - E - I","A - I - E","O - I - A"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783747984380/f3336b72-b75c-48df-aa74-296dfb3fa1ef.jpg", word: "C _ _ F", answer: "H - E", choices: ["H - E","H - A","O - O","E - F"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783747257190/66715935-2cc0-4fc9-a421-9cf826a42776.jpg", word: "F _ R _ F I G H T _ R", answer: "I - E - E", choices: ["I - E - E","A - E - O","I - A - E","E - I - E"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783745304468/cfa08dba-007f-463e-b91b-cefee60a9031.jpg", word: "N _ R _ E", answer: "U - S", choices: ["U - S","E - S","U - C","A - S"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783745783127/5a027d26-9020-4dc8-b639-a374c3f7a71b.jpg", word: "F _ R M _ R", answer: "A - E", choices: ["A - E","E - E","A - O","O - E"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783746014217/7de79db9-7d2e-44f4-bcc7-41e7ed09cf40.jpg", word: "P _ L _ T", answer: "I - O", choices: ["I - O","A - O","I - U","E - O"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783747392136/ad14c518-ffba-48ae-8feb-d1feb57df1ef.jpg", word: "B _ _ L D _ R", answer: "U - I - E", choices: ["U - I - E","I - U - E","U - I - A","E - I - U"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783746542445/f0fd8abb-a357-4af2-ad4d-a669e620dfdf.jpg", word: "S C _ _ N T _ S T", answer: "I - E - I", choices: ["I - E - I","I - A - I","E - I - I","I - E - E"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783746736135/0a19f07f-8a1e-4be6-9440-18ce46514a55.jpg", word: "A _ T _ S T", answer: "R - I", choices: ["R - I","R - E","L - I","R - A"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783747555795/dc6652f7-409e-4cdb-8a0c-f2e06ac20ce4.jpg", word: "A _ _ O R", answer: "C - T", choices: ["C - T","K - T","C - E","P - T"] },
+    { picture: "https://uploads.onecompiler.io/44qehe8pa/1783747641489/141fa30c-eff6-42d7-9802-ca8882d3cc10.jpg", word: "A S T _ O N _ _ T", answer: "R - A - U", choices: ["R - A - U","R - O - U","L - A - U","R - E - U"] }
+];
+
+let questions = JSON.parse(localStorage.getItem('englishJobsQuestions')) || defaultQuestions;
+let studentRecords = JSON.parse(localStorage.getItem('englishJobsRecords')) || [];
+
+let current = 0;
+let score = 0;
+let answered = false; 
+let currentStudent = {};
+
+function showScreen(screenId) {
+    document.getElementById("screen-start").classList.add("hidden");
+    document.getElementById("screen-register").classList.add("hidden");
+    document.getElementById("screen-game").classList.add("hidden");
+    document.getElementById("screen-result").classList.add("hidden");
+    document.getElementById("screen-teacher").classList.add("hidden");
+    document.getElementById("screen-q-form").classList.add("hidden");
+
+    let target = document.getElementById(screenId);
+    target.classList.remove("hidden");
+    window.scrollTo(0, 0);
+}
+
+/* =========================================
+   ระบบลงทะเบียนนักเรียน
+   ========================================= */
+function startGame() {
+    let fname = document.getElementById("reg-fname").value.trim();
+    let lname = document.getElementById("reg-lname").value.trim();
+    let room = document.getElementById("reg-room").value.trim();
+    let no = document.getElementById("reg-no").value.trim();
+
+    if(fname === "" || lname === "" || room === "" || no === "") {
+        alert("กรุณากรอกข้อมูลให้ครบถ้วนทุกช่องก่อนเริ่มเรียนครับ");
+        return;
+    }
+
+    currentStudent = {
+        firstName: fname,
+        lastName: lname,
+        classRoom: room,
+        number: no,
+        score: 0
+    };
+
+    current = 0;
+    score = 0;
+    showScreen("screen-game");
+    loadQuestion();
+}
+
+/* =========================================
+   ระบบจัดการคำถามและเกม
+   ========================================= */
+function loadQuestion(){
+    answered = false;
+    
+    document.getElementById("job-pic").src = questions[current].picture;
+    document.getElementById("word").innerHTML = questions[current].word;
+    document.getElementById("next-btn").style.display = "none";
+
+    let shuffledChoices = [...questions[current].choices];
+
+    for (let i = shuffledChoices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledChoices[i], shuffledChoices[j]] = [shuffledChoices[j], shuffledChoices[i]];
+    }
+
+    let html = "";
+    shuffledChoices.forEach(choice => {
+        html += `<button class="choice-btn" onclick="checkAnswer(this, '${choice}')">${choice}</button>`;
+    });
+
+    document.getElementById("choices").innerHTML = html;
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("score").innerHTML = "Score : " + score + " / " + questions.length;
+}
+
+function checkAnswer(btn, choice){
+    if(answered) return; 
+    answered = true;
+
+    const buttons = document.querySelectorAll(".choice-btn");
+    buttons.forEach(b => b.disabled = true);
+
+    if(choice === questions[current].answer){
+        document.getElementById("result").innerHTML = "✅ Correct!";
+        document.getElementById("result").style.color = "green";
+        score++;
+    }else{
+        document.getElementById("result").innerHTML = "❌ Wrong! Correct answer = " + questions[current].answer;
+        document.getElementById("result").style.color = "red";
+    }
+
+    document.getElementById("score").innerHTML = "Score : " + score + " / " + questions.length;
+    document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function nextQuestion(){
+    if(current < questions.length - 1){
+        current++;
+        loadQuestion();
+    }else{
+        endGame();
+    }
+}
+
+function endGame() {
+    currentStudent.score = score;
+    studentRecords.push(currentStudent);
+    localStorage.setItem('englishJobsRecords', JSON.stringify(studentRecords));
+
+    document.getElementById("final-score").innerHTML = "Your Score : " + score + " / " + questions.length;
+    document.getElementById("player-name-display").innerHTML = "Student: " + currentStudent.firstName + " " + currentStudent.lastName + " Room: " + currentStudent.classRoom;
+    showScreen("screen-result");
+
+    document.getElementById("reg-fname").value = "";
+    document.getElementById("reg-lname").value = "";
+    document.getElementById("reg-room").value = "";
+    document.getElementById("reg-no").value = "";
+}
+
+/* =========================================
+   ระบบคุณครู (รหัสผ่าน: 2222)
+   ========================================= */
+function checkTeacher() {
+    let password = prompt("กรุณากรอกรหัสผ่านสำหรับคุณครู:");
+    if(password === "2222") {
+        renderTeacherTable();
+        renderQuestionTable();
+        switchTeacherTab('tab-students');
+        showScreen("screen-teacher");
+    } else if (password !== null) {
+        alert("รหัสผ่านไม่ถูกต้อง!");
+    }
+}
+
+function switchTeacherTab(tabId) {
+    document.getElementById("tab-students").classList.add("hidden");
+    document.getElementById("tab-questions").classList.add("hidden");
+    document.getElementById(tabId).classList.remove("hidden");
+}
+
+function renderTeacherTable() {
+    let tbody = document.getElementById("teacher-tbody");
+    tbody.innerHTML = "";
+
+    if(studentRecords.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>ยังไม่มีข้อมูลนักเรียนเข้ามาทำแบบทดสอบ</td></tr>";
+        return;
+    }
+
+    let reversedRecords = [...studentRecords].reverse();
+
+    reversedRecords.forEach((student, index) => {
+        let originalIndex = studentRecords.length - 1 - index;
+        let tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${student.firstName} ${student.lastName}</td>
+            <td>${student.classRoom}</td>
+            <td>${student.number}</td>
+            <td style="font-weight:bold; color:blue;">${student.score} / ${questions.length}</td>
+            <td><button class="btn-delete btn-action" onclick="deleteStudentRecord(${originalIndex})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function deleteStudentRecord(index) {
+    if(confirm("ต้องการลบข้อมูลสถิติของนักเรียนคนนี้ใช่หรือไม่?")) {
+        studentRecords.splice(index, 1);
+        localStorage.setItem('englishJobsRecords', JSON.stringify(studentRecords));
+        renderTeacherTable();
+    }
+}
+
+function clearAllStudentRecords() {
+    if(confirm("ต้องการลบประวัติการเล่นทั้งหมดใช่หรือไม่?")) {
+        studentRecords = [];
+        localStorage.removeItem('englishJobsRecords');
+        renderTeacherTable();
+    }
+}
+
+/* =========================================
+   จัดการเพิ่ม แก้ไข ลบ โจทย์คำถาม
+   ========================================= */
+function renderQuestionTable() {
+    let tbody = document.getElementById("question-tbody");
+    tbody.innerHTML = "";
+
+    questions.forEach((q, index) => {
+        let tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>#${index + 1}</td>
+            <td><b>${q.word}</b> (Ans: ${q.answer})</td>
+            <td>
+                <button class="btn-edit btn-action" onclick="editQuestion(${index})">Edit</button>
+                <button class="btn-delete btn-action" onclick="deleteQuestion(${index})">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function openQuestionForm(index = null) {
+    document.getElementById("edit-q-index").value = index !== null ? index : "";
+    document.getElementById("q-form-title").innerHTML = index !== null ? "✏️ Edit Question" : "➕ Add Question";
+    
+    if(index !== null) {
+        document.getElementById("q-img").value = questions[index].picture;
+        document.getElementById("q-word").value = questions[index].word;
+        document.getElementById("q-ans").value = questions[index].answer;
+        document.getElementById("q-choices").value = questions[index].choices.join(", ");
+    } else {
+        document.getElementById("q-img").value = "";
+        document.getElementById("q-word").value = "";
+        document.getElementById("q-ans").value = "";
+        document.getElementById("q-choices").value = "";
+    }
+    showScreen("screen-q-form");
+}
+
+function saveQuestionData() {
+    let index = document.getElementById("edit-q-index").value;
+    let img = document.getElementById("q-img").value.trim();
+    let word = document.getElementById("q-word").value.trim();
+    let ans = document.getElementById("q-ans").value.trim();
+    let choicesRaw = document.getElementById("q-choices").value.trim();
+
+    if(img === "" || word === "" || ans === "" || choicesRaw === "") {
+        alert("กรุณากรอกข้อมูลให้ครบถ้วนทุกช่อง");
+        return;
+    }
+
+    let choices = choicesRaw.split(",").map(item => item.trim());
+
+    let qData = { picture: img, word: word, answer: ans, choices: choices };
+
+    if(index === "") {
+        questions.push(qData);
+    } else {
+        questions[index] = qData;
+    }
+
+    localStorage.setItem('englishJobsQuestions', JSON.stringify(questions));
+    alert("บันทึกข้อมูลโจทย์สำเร็จ!");
+    renderQuestionTable();
+    showScreen("screen-teacher");
+    switchTeacherTab('tab-questions');
+}
+
+function editQuestion(index) {
+    openQuestionForm(index);
+}
+
+function deleteQuestion(index) {
+    if(confirm("ต้องการลบโจทย์ข้อนี้ใช่หรือไม่?")) {
+        questions.splice(index, 1);
+        localStorage.setItem('englishJobsQuestions', JSON.stringify(questions));
+        renderQuestionTable();
+    }
+}
+</script>
+
+</body>
+</html>
